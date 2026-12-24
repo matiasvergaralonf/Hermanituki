@@ -777,6 +777,10 @@
         </div>
     </section>
 
+    <!-- ================= AUDIOS DEL REPOSITORIO ================= -->
+    <audio id="ambiente-millonario-mp3" src="fondomillonario.mp3" preload="auto" loop></audio>
+    <audio id="tambores-4s-mp3" src="tambores.mp3" preload="auto"></audio>
+
     <script>
         // ================= BANCO DE 13 PREGUNTAS =================
         const preguntas = [
@@ -956,16 +960,23 @@
         const letras = ['A', 'B', 'C', 'D', 'E', 'F'];
         const hitos = [4, 9, 12]; // Preguntas 5, 10 y 13 destacadas
 
+        // Niveles de volumen para mezclar los MP3 sin saturar
+        const VOL_AMBIENTE = 0.30;
+        const VOL_AMBIENTE_NOTA = 0.22;
+        const VOL_AMBIENTE_DUCK = 0.06;
+        const VOL_TAMBORES = 0.85;
+
         // ================= ESTADO =================
         let indiceActual = 0;
         let bloqueado = false;
+        let esperandoSiguiente = false;
         let timeoutActual = null;
         let audioCtx = null;
         let audioHabilitado = true;
         let millonarioInterval = null;
         let relojInterval = null;
 
-        // ================= MOTOR DE AUDIO (WEB AUDIO API) =================
+        // ================= MOTOR DE AUDIO (MP3 + RESPALDO WEB AUDIO) =================
         function obtenerAudioCtx() {
             if (!audioCtx) {
                 const Ctx = window.AudioContext || window.webkitAudioContext;
@@ -977,43 +988,28 @@
             return audioCtx;
         }
 
-        function toggleAudioGlobal() {
-            audioHabilitado = !audioHabilitado;
-            const btn = document.getElementById('btn-audio-toggle');
-            if (!audioHabilitado) {
-                detenerTension();
-                detenerReloj();
-                btn.textContent = '🔇 Sonido: OFF';
-            } else {
-                btn.textContent = '🔊 Sonido: ON';
-                if (document.getElementById('game-screen').classList.contains('activa') && !bloqueado) {
-                    iniciarTension();
-                    iniciarReloj();
-                }
+        function ajustarVolumenAmbiente(vol) {
+            const mp3Amb = document.getElementById('ambiente-millonario-mp3');
+            if (mp3Amb) mp3Amb.volume = vol;
+        }
+
+        function detenerTambores() {
+            const mp3Tamb = document.getElementById('tambores-4s-mp3');
+            if (mp3Tamb) {
+                mp3Tamb.pause();
+                mp3Tamb.currentTime = 0;
             }
         }
 
-        function sonarTransicion() {
-            if (!audioHabilitado) return;
-            const ctx = obtenerAudioCtx();
-            if (!ctx) return;
-            const ahora = ctx.currentTime;
-            const osc = ctx.createOscillator();
-            const gain = ctx.createGain();
-            osc.type = 'sine';
-            osc.frequency.setValueAtTime(280, ahora);
-            osc.frequency.exponentialRampToValueAtTime(560, ahora + 0.18);
-            gain.gain.setValueAtTime(0.001, ahora);
-            gain.gain.linearRampToValueAtTime(0.05, ahora + 0.03);
-            gain.gain.exponentialRampToValueAtTime(0.0008, ahora + 0.24);
-            osc.connect(gain);
-            gain.connect(ctx.destination);
-            osc.start(ahora);
-            osc.stop(ahora + 0.25);
+        function detenerTensionSintetica() {
+            if (millonarioInterval) {
+                clearInterval(millonarioInterval);
+                millonarioInterval = null;
+            }
         }
 
-        function iniciarTension() {
-            detenerTension();
+        function iniciarTensionSintetica() {
+            detenerTensionSintetica();
             if (!audioHabilitado) return;
             obtenerAudioCtx();
 
@@ -1038,11 +1034,76 @@
             }, 1050);
         }
 
-        function detenerTension() {
-            if (millonarioInterval) {
-                clearInterval(millonarioInterval);
-                millonarioInterval = null;
+        function iniciarTension() {
+            detenerTensionSintetica();
+            if (!audioHabilitado) return;
+
+            const volObjetivo = esperandoSiguiente
+                ? VOL_AMBIENTE_NOTA
+                : (bloqueado ? VOL_AMBIENTE_DUCK : VOL_AMBIENTE);
+
+            const mp3Amb = document.getElementById('ambiente-millonario-mp3');
+            if (mp3Amb) {
+                mp3Amb.volume = volObjetivo;
+                if (mp3Amb.paused) {
+                    const playPromise = mp3Amb.play();
+                    if (playPromise !== undefined) {
+                        playPromise.then(() => {
+                            if (!audioHabilitado) mp3Amb.pause();
+                        }).catch(() => {
+                            if (audioHabilitado && document.getElementById('game-screen').classList.contains('activa')) {
+                                iniciarTensionSintetica();
+                            }
+                        });
+                    }
+                }
+            } else {
+                iniciarTensionSintetica();
             }
+        }
+
+        function detenerTension() {
+            detenerTensionSintetica();
+            const mp3Amb = document.getElementById('ambiente-millonario-mp3');
+            if (mp3Amb) mp3Amb.pause();
+        }
+
+        function toggleAudioGlobal() {
+            audioHabilitado = !audioHabilitado;
+            const btn = document.getElementById('btn-audio-toggle');
+            if (!audioHabilitado) {
+                detenerTension();
+                detenerTambores();
+                detenerReloj();
+                btn.textContent = '🔇 Sonido: OFF';
+            } else {
+                btn.textContent = '🔊 Sonido: ON';
+                if (document.getElementById('game-screen').classList.contains('activa')) {
+                    iniciarTension();
+                    if (!bloqueado) {
+                        iniciarReloj();
+                    }
+                }
+            }
+        }
+
+        function sonarTransicion() {
+            if (!audioHabilitado) return;
+            const ctx = obtenerAudioCtx();
+            if (!ctx) return;
+            const ahora = ctx.currentTime;
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(280, ahora);
+            osc.frequency.exponentialRampToValueAtTime(560, ahora + 0.18);
+            gain.gain.setValueAtTime(0.001, ahora);
+            gain.gain.linearRampToValueAtTime(0.05, ahora + 0.03);
+            gain.gain.exponentialRampToValueAtTime(0.0008, ahora + 0.24);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(ahora);
+            osc.stop(ahora + 0.25);
         }
 
         function sonarTicTac() {
@@ -1056,7 +1117,7 @@
             osc.frequency.setValueAtTime(1150, ahora);
             osc.frequency.exponentialRampToValueAtTime(520, ahora + 0.045);
             gain.gain.setValueAtTime(0.001, ahora);
-            gain.gain.linearRampToValueAtTime(0.06, ahora + 0.005);
+            gain.gain.linearRampToValueAtTime(0.045, ahora + 0.005);
             gain.gain.exponentialRampToValueAtTime(0.0008, ahora + 0.05);
             osc.connect(gain);
             gain.connect(ctx.destination);
@@ -1089,6 +1150,25 @@
 
         function sonarRedobleTambores(duracion = 4.0) {
             if (!audioHabilitado) return;
+            const mp3Tamb = document.getElementById('tambores-4s-mp3');
+            if (mp3Tamb) {
+                mp3Tamb.pause();
+                mp3Tamb.currentTime = 0;
+                mp3Tamb.volume = VOL_TAMBORES;
+                const p = mp3Tamb.play();
+                if (p !== undefined) {
+                    p.then(() => {
+                        if (!audioHabilitado) detenerTambores();
+                    }).catch(() => {
+                        if (audioHabilitado) sonarRedobleSintetico(duracion);
+                    });
+                }
+                return;
+            }
+            sonarRedobleSintetico(duracion);
+        }
+
+        function sonarRedobleSintetico(duracion = 4.0) {
             const ctx = obtenerAudioCtx();
             if (!ctx) return;
             const ahora = ctx.currentTime;
@@ -1309,6 +1389,13 @@
             obtenerAudioCtx();
             sonarTransicion();
             indiceActual = 0;
+            bloqueado = false;
+            esperandoSiguiente = false;
+
+            const mp3Amb = document.getElementById('ambiente-millonario-mp3');
+            if (mp3Amb) mp3Amb.currentTime = 0;
+            detenerTambores();
+
             construirEscala();
             mostrarPantalla('game-screen');
             iniciarTension();
@@ -1321,6 +1408,9 @@
                 timeoutActual = null;
             }
             bloqueado = false;
+            esperandoSiguiente = false;
+            detenerTambores();
+            iniciarTension();
 
             const p = preguntas[idx];
             const acumulado = idx === 0 ? '$0' : preguntas[idx - 1].premioTexto;
@@ -1372,8 +1462,10 @@
         function seleccionarOpcion(opcionIdx, btn) {
             if (bloqueado) return;
             bloqueado = true;
+            esperandoSiguiente = false;
             setBotonesDeshabilitados(true);
             detenerReloj();
+            ajustarVolumenAmbiente(VOL_AMBIENTE_DUCK);
 
             const p = preguntas[indiceActual];
             const avatar = document.getElementById('status-avatar');
@@ -1389,10 +1481,13 @@
             sonarRedobleTambores(4.0);
 
             timeoutActual = setTimeout(() => {
+                detenerTambores();
                 btn.classList.remove('locked');
 
                 if (opcionIdx === p.correcta) {
+                    esperandoSiguiente = true;
                     btn.classList.add('correct');
+                    ajustarVolumenAmbiente(VOL_AMBIENTE_NOTA);
                     sonarEfectoResultado('win');
                     lanzarConfeti(65);
 
@@ -1439,6 +1534,7 @@
                         btn.classList.remove('wrong');
                         bloqueado = false;
                         setBotonesDeshabilitados(false);
+                        ajustarVolumenAmbiente(VOL_AMBIENTE);
                         iniciarReloj();
                     }, 1250);
                 }
@@ -1447,11 +1543,13 @@
 
         function avanzarPregunta() {
             sonarTransicion();
+            esperandoSiguiente = false;
             indiceActual++;
             if (indiceActual < preguntas.length) {
                 cargarPregunta(indiceActual);
             } else {
                 detenerTension();
+                detenerTambores();
                 detenerReloj();
                 mostrarPantalla('finale-screen');
                 sonarEfectoResultado('finale');
@@ -1462,6 +1560,7 @@
 
         function reiniciarJuego() {
             detenerTension();
+            detenerTambores();
             detenerReloj();
             if (timeoutActual) {
                 clearTimeout(timeoutActual);
