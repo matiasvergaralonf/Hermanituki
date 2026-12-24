@@ -1,0 +1,1474 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>¿Quién Quiere Ser Millonario? - Edición Especial de Navidad</title>
+    <link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; user-select: none; }
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            min-height: 100%;
+            background: #020512;
+            color: #f4f6f8;
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+            overflow-x: hidden;
+        }
+
+        body::after {
+            content: '';
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 900;
+            box-shadow: inset 0 0 110px rgba(0, 0, 0, 0.72);
+        }
+
+        /* ================= LUCES NAVIDEÑAS SUPERIORES ================= */
+        .lights-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 22px;
+            display: flex;
+            justify-content: space-around;
+            align-items: flex-start;
+            z-index: 800;
+            pointer-events: none;
+            border-top: 2px solid rgba(255, 255, 255, 0.14);
+        }
+        .light-bulb {
+            width: 10px;
+            height: 13px;
+            border-radius: 50% 50% 60% 60%;
+            margin-top: 1px;
+            animation: twinkle 1.8s infinite alternate ease-in-out;
+        }
+        .light-bulb:nth-child(4n+1) { background: #ff4d4d; box-shadow: 0 0 12px #ff4d4d; animation-delay: 0s; }
+        .light-bulb:nth-child(4n+2) { background: #ffd54f; box-shadow: 0 0 12px #ffd54f; animation-delay: 0.45s; }
+        .light-bulb:nth-child(4n+3) { background: #34d399; box-shadow: 0 0 12px #34d399; animation-delay: 0.9s; }
+        .light-bulb:nth-child(4n)   { background: #38bdf8; box-shadow: 0 0 12px #38bdf8; animation-delay: 1.35s; }
+
+        @keyframes twinkle {
+            from { opacity: 0.45; transform: scale(0.92); }
+            to   { opacity: 1; transform: scale(1.08); }
+        }
+
+        /* ================= NIEVE Y CONFETI ================= */
+        #fx-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        /* ================= BOTÓN AUDIO ================= */
+        .btn-audio-toggle {
+            position: fixed;
+            top: 24px;
+            left: 20px;
+            z-index: 950;
+            background: rgba(8, 16, 36, 0.85);
+            border: 1px solid rgba(212, 175, 55, 0.55);
+            color: #fceabb;
+            padding: 8px 14px;
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            backdrop-filter: blur(6px);
+            transition: 0.2s;
+        }
+        .btn-audio-toggle:hover {
+            border-color: #ffd54f;
+            color: #fff;
+            box-shadow: 0 0 14px rgba(212, 175, 55, 0.45);
+        }
+
+        /* ================= PANTALLAS ================= */
+        .pantalla {
+            display: none;
+            width: 100%;
+            min-height: 100vh;
+            min-height: 100dvh;
+            position: relative;
+            z-index: 5;
+            background: radial-gradient(circle at 50% 30%, rgba(0, 110, 255, 0.32) 0%, rgba(12, 24, 72, 0.72) 48%, #020512 92%);
+        }
+        .pantalla::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            background: conic-gradient(
+                from 205deg at 50% 0%,
+                transparent 0deg,
+                rgba(0, 180, 255, 0.08) 18deg,
+                transparent 36deg,
+                rgba(212, 175, 55, 0.09) 62deg,
+                transparent 84deg,
+                rgba(220, 38, 38, 0.07) 108deg,
+                transparent 128deg
+            );
+        }
+        .pantalla.activa {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            animation: fadeIn 0.45s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(1.015); }
+            to   { opacity: 1; transform: scale(1); }
+        }
+
+        @keyframes screenShake {
+            0%, 100% { transform: translate(0, 0); }
+            20% { transform: translate(-6px, 3px); }
+            40% { transform: translate(6px, -4px); }
+            60% { transform: translate(-4px, -2px); }
+            80% { transform: translate(4px, 3px); }
+        }
+        .shake { animation: screenShake 0.3s ease; }
+
+        /* ================= BIENVENIDA ================= */
+        .intro-card {
+            position: relative;
+            z-index: 10;
+            width: 92%;
+            max-width: 600px;
+            background: linear-gradient(160deg, rgba(6, 18, 52, 0.94), rgba(14, 10, 34, 0.94));
+            border: 3px solid #d4af37;
+            border-radius: 24px;
+            padding: 40px 32px;
+            text-align: center;
+            box-shadow: 0 0 55px rgba(212, 175, 55, 0.3), 0 24px 70px rgba(0, 0, 0, 0.8);
+            margin: 24px auto;
+        }
+        .intro-tag {
+            display: inline-block;
+            background: rgba(185, 28, 28, 0.85);
+            border: 1px solid #fca5a5;
+            color: #fff;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            padding: 5px 14px;
+            border-radius: 999px;
+            text-transform: uppercase;
+            margin-bottom: 16px;
+        }
+        .intro-logo {
+            width: 126px;
+            height: 126px;
+            margin: 0 auto 20px auto;
+            border-radius: 50%;
+            background: radial-gradient(circle, #0d2b78 0%, #030b26 75%);
+            border: 4px solid #d4af37;
+            box-shadow: 0 0 36px rgba(212, 175, 55, 0.6), inset 0 0 22px rgba(0, 170, 255, 0.55);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Rajdhani', sans-serif;
+            font-weight: 700;
+            font-size: 12px;
+            letter-spacing: 1px;
+            line-height: 1.15;
+            color: #f8fafc;
+        }
+        .intro-logo span {
+            color: #ffd54f;
+            font-size: 15px;
+        }
+        .intro-title {
+            font-family: 'Mountains of Christmas', cursive;
+            font-size: 40px;
+            color: #ffd54f;
+            margin: 0 0 12px 0;
+            text-shadow: 0 0 20px rgba(255, 213, 79, 0.45);
+        }
+        .intro-desc {
+            font-size: 16px;
+            color: #dbeafe;
+            line-height: 1.55;
+            margin: 0 0 28px 0;
+        }
+        .btn-gold {
+            background: linear-gradient(135deg, #d4af37 0%, #f59e0b 55%, #b45309 100%);
+            color: #060a14;
+            border: 2px solid #fef3c7;
+            border-radius: 999px;
+            padding: 14px 36px;
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 20px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            cursor: pointer;
+            box-shadow: 0 0 25px rgba(245, 158, 11, 0.55);
+            transition: transform 0.16s, box-shadow 0.16s;
+        }
+        .btn-gold:hover {
+            transform: translateY(-2px) scale(1.03);
+            box-shadow: 0 0 36px rgba(255, 213, 79, 0.85);
+        }
+        .btn-gold:active {
+            transform: scale(0.97);
+        }
+
+        /* ================= ESTUDIO MILLONARIO ================= */
+        .wwtbam-studio {
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            max-width: 1280px;
+            min-height: 100vh;
+            min-height: 100dvh;
+            display: grid;
+            grid-template-columns: 1fr 270px;
+            padding: 58px 32px 28px 32px;
+            gap: 24px;
+            align-items: stretch;
+        }
+
+        .wwtbam-main {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 14px;
+        }
+
+        .wwtbam-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+        }
+
+        .wwtbam-logo {
+            width: 96px;
+            height: 96px;
+            border-radius: 50%;
+            background: radial-gradient(circle, #0b2466 0%, #030b26 75%);
+            border: 4px solid #d4af37;
+            box-shadow: 0 0 28px rgba(212, 175, 55, 0.55), inset 0 0 18px rgba(0, 170, 255, 0.55);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            font-family: 'Rajdhani', sans-serif;
+            font-weight: 700;
+            color: #fff;
+            font-size: 9.5px;
+            letter-spacing: 0.8px;
+            line-height: 1.12;
+            flex-shrink: 0;
+        }
+        .wwtbam-logo span { color: #ffd54f; font-size: 12px; }
+
+        .status-bar {
+            flex: 1;
+            background: rgba(4, 14, 42, 0.88);
+            border: 2px solid #2b6cb0;
+            border-radius: 14px;
+            padding: 12px 18px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.55);
+        }
+        .status-avatar {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #b91c1c, #7f1d1d);
+            border: 2px solid #ffd54f;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            flex-shrink: 0;
+            box-shadow: 0 0 14px rgba(212, 175, 55, 0.5);
+        }
+        .status-avatar.reloj-activo {
+            background: linear-gradient(135deg, #0284c7, #0369a1);
+            animation: pulseReloj 1s infinite;
+        }
+        .status-avatar.suspenso {
+            background: linear-gradient(135deg, #d97706, #92400e);
+            animation: pulseSuspense 0.35s infinite alternate;
+        }
+        .status-avatar.exito {
+            background: linear-gradient(135deg, #16a34a, #15803d);
+        }
+        @keyframes pulseReloj { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+        @keyframes pulseSuspense { from { transform: scale(0.94); } to { transform: scale(1.08); } }
+
+        .status-label {
+            font-size: 11px;
+            color: #ffd54f;
+            font-weight: 700;
+            letter-spacing: 1.2px;
+            text-transform: uppercase;
+        }
+        .status-subtitle {
+            font-size: 14.5px;
+            color: #e2e8f0;
+            margin-top: 2px;
+        }
+
+        /* ================= EMOTICÓN CENTRAL FESTIVO ================= */
+        .wwtbam-center-stage {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin: 4px 0;
+        }
+        .studio-center-frame {
+            position: relative;
+            width: 148px;
+            height: 148px;
+            border-radius: 50%;
+            border: 3px solid #d4af37;
+            background: radial-gradient(circle, rgba(212, 175, 55, 0.16) 0%, rgba(185, 28, 28, 0.18) 55%, #030b26 100%);
+            box-shadow: 0 0 38px rgba(0, 140, 255, 0.45), 0 0 22px rgba(212, 175, 55, 0.45);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 68px;
+            transition: transform 0.3s ease;
+        }
+        .studio-center-frame.pop {
+            transform: scale(1.1);
+        }
+        .progress-pill {
+            background: rgba(5, 12, 34, 0.92);
+            border: 1px solid #d4af37;
+            padding: 6px 18px;
+            border-radius: 999px;
+            font-size: 13px;
+            color: #ffd54f;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            text-align: center;
+        }
+
+        /* ================= PREGUNTA Y OPCIONES ================= */
+        .question-block {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .wwtbam-question {
+            background: linear-gradient(90deg, #030b24 0%, #0d2e7a 50%, #030b24 100%);
+            border: 3px solid #d4af37;
+            border-radius: 36px;
+            padding: 18px 28px;
+            text-align: center;
+            font-size: 19px;
+            font-weight: 700;
+            line-height: 1.38;
+            color: #ffffff;
+            box-shadow: 0 0 30px rgba(0, 120, 255, 0.42), inset 0 0 18px rgba(212, 175, 55, 0.25);
+        }
+
+        .wwtbam-options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .wwtbam-opt {
+            background: linear-gradient(90deg, #041030 0%, #0c2769 50%, #041030 100%);
+            border: 2px solid #b8962e;
+            border-radius: 32px;
+            padding: 13px 20px;
+            color: #fff;
+            font-size: 15px;
+            font-weight: 600;
+            line-height: 1.3;
+            text-align: left;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: transform 0.14s, background 0.16s, border-color 0.16s;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55);
+            width: 100%;
+        }
+        .wwtbam-opt:hover:not(:disabled) {
+            background: linear-gradient(90deg, #8a5a00 0%, #d48c00 50%, #8a5a00 100%);
+            border-color: #fff;
+            color: #050811;
+            transform: translateY(-1px);
+        }
+        .wwtbam-opt:disabled {
+            cursor: default;
+        }
+        .wwtbam-opt .opt-letter {
+            color: #ffaa00;
+            font-weight: 800;
+            font-size: 17px;
+            flex-shrink: 0;
+        }
+        .wwtbam-opt:hover:not(:disabled) .opt-letter {
+            color: #fff;
+        }
+        .wwtbam-opt.locked {
+            background: linear-gradient(90deg, #996300 0%, #f59e0b 50%, #996300 100%) !important;
+            border-color: #fff !important;
+            color: #000 !important;
+        }
+        .wwtbam-opt.locked .opt-letter { color: #000 !important; }
+        .wwtbam-opt.correct {
+            background: linear-gradient(90deg, #0e6b23 0%, #22c55e 50%, #0e6b23 100%) !important;
+            border-color: #bbf7d0 !important;
+            color: #fff !important;
+            animation: blinkWin 0.28s 4;
+        }
+        .wwtbam-opt.correct .opt-letter { color: #fef08a !important; }
+        .wwtbam-opt.wrong {
+            background: linear-gradient(90deg, #7f1d1d 0%, #ef4444 50%, #7f1d1d 100%) !important;
+            border-color: #fecaca !important;
+            color: #fff !important;
+        }
+        @keyframes blinkWin { 0%, 100% { opacity: 1; } 50% { opacity: 0.48; } }
+
+        /* ================= NOTA POST-RESPUESTA Y BOTÓN SIGUIENTE ================= */
+        .feedback-panel {
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            background: linear-gradient(90deg, rgba(16, 56, 36, 0.94), rgba(8, 30, 52, 0.94));
+            border: 2px solid #4ade80;
+            border-radius: 16px;
+            padding: 14px 20px;
+            box-shadow: 0 0 24px rgba(74, 222, 128, 0.28);
+            animation: fadeIn 0.3s ease;
+        }
+        .feedback-panel.visible {
+            display: flex;
+        }
+        .feedback-note {
+            font-size: 14.5px;
+            color: #ecfdf5;
+            line-height: 1.45;
+        }
+        .feedback-note strong {
+            color: #fde047;
+            display: block;
+            margin-bottom: 2px;
+        }
+        .btn-next {
+            background: linear-gradient(135deg, #22c55e, #15803d);
+            color: #fff;
+            border: 2px solid #dcfce7;
+            border-radius: 999px;
+            padding: 10px 22px;
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 16px;
+            font-weight: 700;
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: transform 0.14s, box-shadow 0.14s;
+        }
+        .btn-next:hover {
+            transform: scale(1.04);
+            box-shadow: 0 0 18px rgba(74, 222, 128, 0.65);
+        }
+
+        /* ================= ESCALA DE 13 PREMIOS ================= */
+        .wwtbam-ladder {
+            background: rgba(3, 10, 32, 0.92);
+            border: 2px solid #d4af37;
+            border-radius: 14px;
+            padding: 14px 13px;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 12px 35px rgba(0, 0, 0, 0.72);
+            align-self: center;
+            width: 100%;
+        }
+        .ladder-title {
+            text-align: center;
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 14px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            color: #ffd54f;
+            border-bottom: 1px solid rgba(212, 175, 55, 0.35);
+            padding-bottom: 7px;
+            margin-bottom: 8px;
+        }
+        .ladder-list {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .ladder-step {
+            padding: 5px 10px;
+            border-radius: 7px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: 700;
+            font-size: 13px;
+            color: #7da2d6;
+            background: rgba(255, 255, 255, 0.025);
+        }
+        .ladder-step.milestone {
+            color: #fef3c7;
+            border: 1px solid rgba(212, 175, 55, 0.3);
+        }
+        .ladder-step.active {
+            background: linear-gradient(90deg, #d97706, #f59e0b);
+            color: #050811;
+            box-shadow: 0 0 14px rgba(245, 158, 11, 0.65);
+            border-color: transparent;
+        }
+        .ladder-step.done {
+            color: #4ade80;
+            background: rgba(74, 222, 128, 0.12);
+        }
+
+        /* ================= PANTALLA FINAL DE NAVIDAD ================= */
+        .finale-card {
+            position: relative;
+            z-index: 10;
+            width: 92%;
+            max-width: 680px;
+            background: radial-gradient(circle at top, rgba(212, 175, 55, 0.22), rgba(10, 22, 54, 0.96) 55%, rgba(6, 12, 26, 0.98) 100%);
+            border: 3px solid #ffd54f;
+            border-radius: 26px;
+            padding: 42px 32px;
+            text-align: center;
+            box-shadow: 0 0 70px rgba(255, 213, 79, 0.35), 0 24px 80px rgba(0, 0, 0, 0.85);
+            margin: 30px auto;
+        }
+        .finale-icon {
+            font-size: 74px;
+            margin-bottom: 10px;
+            display: inline-block;
+            animation: floatGift 2.4s infinite ease-in-out;
+        }
+        @keyframes floatGift {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50%      { transform: translateY(-10px) rotate(4deg); }
+        }
+        .finale-title {
+            font-family: 'Mountains of Christmas', cursive;
+            font-size: 46px;
+            color: #ffd54f;
+            margin: 0 0 8px 0;
+            text-shadow: 0 0 26px rgba(255, 213, 79, 0.55);
+        }
+        .finale-badge {
+            display: inline-block;
+            background: rgba(34, 197, 94, 0.18);
+            border: 1px solid #4ade80;
+            color: #bbf7d0;
+            padding: 6px 16px;
+            border-radius: 999px;
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 16px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            margin-bottom: 18px;
+        }
+        .finale-message {
+            font-size: 17px;
+            color: #e2e8f0;
+            line-height: 1.65;
+            margin: 0 auto 24px auto;
+            max-width: 540px;
+        }
+        .finale-voucher {
+            background: rgba(15, 23, 42, 0.78);
+            border: 2px dashed #ffd54f;
+            border-radius: 14px;
+            padding: 16px 20px;
+            margin: 0 auto 26px auto;
+            max-width: 480px;
+            color: #fef08a;
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 18px;
+            font-weight: 700;
+            letter-spacing: 0.6px;
+        }
+        .btn-restart {
+            background: transparent;
+            border: 2px solid #94a3b8;
+            color: #e2e8f0;
+            border-radius: 999px;
+            padding: 10px 24px;
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 16px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .btn-restart:hover {
+            border-color: #ffd54f;
+            color: #ffd54f;
+        }
+
+        /* ================= RESPONSIVE (CELULAR / TABLET) ================= */
+        @media (max-width: 960px) {
+            .wwtbam-studio {
+                grid-template-columns: 1fr;
+                padding: 66px 16px 28px 16px;
+                gap: 18px;
+            }
+            .wwtbam-options {
+                grid-template-columns: 1fr;
+            }
+            .wwtbam-logo {
+                width: 72px;
+                height: 72px;
+                font-size: 7.5px;
+            }
+            .wwtbam-logo span { font-size: 9.5px; }
+            .studio-center-frame {
+                width: 112px;
+                height: 112px;
+                font-size: 52px;
+            }
+            .wwtbam-question {
+                font-size: 17px;
+                padding: 15px 18px;
+                border-radius: 24px;
+            }
+            .feedback-panel {
+                flex-direction: column;
+                text-align: center;
+            }
+            .wwtbam-ladder {
+                order: 2;
+            }
+            .ladder-list {
+                display: grid;
+                grid-template-columns: repeat(2, 1fr);
+                gap: 5px;
+            }
+            .intro-title { font-size: 32px; }
+            .finale-title { font-size: 36px; }
+            .btn-audio-toggle {
+                top: 22px;
+                left: 12px;
+                font-size: 12px;
+                padding: 6px 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="lights-bar" aria-hidden="true">
+        <div class="light-bulb"></div><div class="light-bulb"></div><div class="light-bulb"></div><div class="light-bulb"></div>
+        <div class="light-bulb"></div><div class="light-bulb"></div><div class="light-bulb"></div><div class="light-bulb"></div>
+        <div class="light-bulb"></div><div class="light-bulb"></div><div class="light-bulb"></div><div class="light-bulb"></div>
+        <div class="light-bulb"></div><div class="light-bulb"></div><div class="light-bulb"></div><div class="light-bulb"></div>
+    </div>
+
+    <canvas id="fx-canvas"></canvas>
+
+    <button class="btn-audio-toggle" id="btn-audio-toggle" onclick="toggleAudioGlobal()">🔊 Sonido: ON</button>
+
+    <!-- ================= PANTALLA DE BIENVENIDA ================= -->
+    <section id="intro-screen" class="pantalla activa">
+        <div class="intro-card">
+            <div class="intro-tag">Edición Especial de Navidad</div>
+            <div class="intro-logo">
+                QUIÉN<br>QUIERE SER<br><span>MILLONARIO</span>
+            </div>
+            <h1 class="intro-title">¡Feliz Navidad, Hermana!</h1>
+            <p class="intro-desc">
+                Te preparé <strong>13 preguntas</strong> sobre recuerdos, tallas y momentos que solo nosotros entendemos.
+                Responde bien cada una para desbloquear tu premio navideño final.
+            </p>
+            <button class="btn-gold" onclick="empezarJuego()">🎄 Empezar el Juego</button>
+        </div>
+    </section>
+
+    <!-- ================= ESTUDIO PRINCIPAL ================= -->
+    <section id="game-screen" class="pantalla">
+        <div class="wwtbam-studio" id="wwtbam-studio">
+            <div class="wwtbam-main">
+                <div class="wwtbam-top">
+                    <div class="wwtbam-logo">
+                        QUIÉN<br>QUIERE SER<br><span>MILLONARIO</span>
+                    </div>
+
+                    <div class="status-bar">
+                        <div class="status-avatar" id="status-avatar">🎄</div>
+                        <div>
+                            <div class="status-label" id="status-label">EDICIÓN NAVIDAD • EN VIVO</div>
+                            <div class="status-subtitle" id="status-subtitle">Piensa bien tu respuesta...</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="wwtbam-center-stage">
+                    <div class="studio-center-frame" id="center-emblem">🎄</div>
+                    <div class="progress-pill" id="progress-pill">
+                        Pregunta 1 / 13 • Pozo acumulado: $0
+                    </div>
+                </div>
+
+                <div class="question-block">
+                    <div class="wwtbam-question" id="wwtbam-q-text">
+                        Cargando pregunta...
+                    </div>
+
+                    <div class="wwtbam-options" id="wwtbam-options"></div>
+
+                    <div class="feedback-panel" id="feedback-panel">
+                        <div class="feedback-note" id="feedback-note"></div>
+                        <button class="btn-next" id="btn-next" onclick="avanzarPregunta()">Siguiente Pregunta →</button>
+                    </div>
+                </div>
+            </div>
+
+            <aside class="wwtbam-ladder">
+                <div class="ladder-title">ESCALA NAVIDEÑA (13)</div>
+                <div class="ladder-list" id="ladder-list"></div>
+            </aside>
+        </div>
+    </section>
+
+    <!-- ================= PANTALLA FINAL ================= -->
+    <section id="finale-screen" class="pantalla">
+        <div class="finale-card">
+            <div class="finale-icon">🎁</div>
+            <h1 class="finale-title">¡Feliz Navidad!</h1>
+            <div class="finale-badge">✅ 13 / 13 RECUERDOS COMPLETADOS</div>
+
+            <!-- AQUÍ PUEDES EDITAR EL MENSAJE FINAL O AGREGAR UNA FOTO SI QUIERES -->
+            <p class="finale-message">
+                Felicidades hermana, te pasaste la edición completa de nuestros recuerdos.
+                Gracias por todas las risas, por aguantarme de chico (incluso cuando te tiraba hacia una abeja)
+                y por seguir ahí siempre.
+            </p>
+
+            <!-- AQUÍ PUEDES PONER UNA PISTA FÍSICA, UN CÓDIGO O UN VALE REAL -->
+            <div class="finale-voucher">
+                🎄 Premio desbloqueado: ya estás lista para pasar a la siguiente parte de tu regalo de Navidad.
+            </div>
+
+            <button class="btn-restart" onclick="reiniciarJuego()">↺ Volver a Jugar</button>
+        </div>
+    </section>
+
+    <script>
+        // ================= BANCO DE 13 PREGUNTAS =================
+        const preguntas = [
+            {
+                pregunta: "1. ¿Qué acontecimiento realizaste con tu hermano solo una vez y nunca más repitieron?",
+                opciones: [
+                    "Trabajar en un Jumbo",
+                    "2006",
+                    "Entrar a la Universidad del Bío-Bío",
+                    "Bajar la escalera a toda velocidad hombro con hombro con los pies sincronizados"
+                ],
+                correcta: 3,
+                premioTexto: "$10.000",
+                emblema: "🎄",
+                nota: "Justo era la época en que medíamos casi lo mismo y era mucho más fácil coordinar."
+            },
+            {
+                pregunta: "2. ¿A qué personaje de la serie LazyTown se asemeja tu hermano?",
+                opciones: [
+                    "Robbie Rotten",
+                    "Ziggy",
+                    "Pixel",
+                    "Stingy"
+                ],
+                correcta: 3,
+                premioTexto: "$25.000",
+                emblema: "⭐",
+                nota: ""
+            },
+            {
+                pregunta: "3. ¿Qué regalo le hiciste a tu hermano siendo pequeña que le encantó a pesar de tener 50 más?",
+                opciones: [
+                    "Una Nerf",
+                    "Un scooter",
+                    "Una pista de carreras",
+                    "Un Hot Wheels que cambiaba de color con agua caliente"
+                ],
+                correcta: 3,
+                premioTexto: "$50.000",
+                emblema: "🎁",
+                nota: ""
+            },
+            {
+                pregunta: "4. ¿Qué regalo le hiciste a tu hermano cuando chica que no le gustó al principio, pero al crecer se dio cuenta de que era el mejor regalo porque salió directo de tu dinero?",
+                opciones: [
+                    "Una manzana",
+                    "Dolitos",
+                    "Un lápiz grafito con goma",
+                    "Un smartwatch"
+                ],
+                correcta: 2,
+                premioTexto: "$100.000",
+                emblema: "✨",
+                nota: "La verdad es que al crecer me di cuenta de lo hermoso del gesto."
+            },
+            {
+                pregunta: "5. ¿Qué juego jugaste con tu hermano en el verano de 2015–2016, recostados en horizontal en tu cama antigua?",
+                opciones: [
+                    "Una tarde jugando Los Sims 3 cada uno en su PC",
+                    "Rocket League",
+                    "Fall Guys",
+                    "GTA 5"
+                ],
+                correcta: 0,
+                premioTexto: "$250.000",
+                emblema: "❄️",
+                nota: ""
+            },
+            {
+                pregunta: "6. ¿En qué situación tu hermano te entregó a la muerte para salvar su propio pellejo?",
+                opciones: [
+                    "Subir a los brazos de su madre en la línea del tren",
+                    "Te amo mucho hermana",
+                    "Tu hermano te abalanzó hacia una abeja sin remordimiento mientras gritaba «tata mani» como niña en el frontis de la casa",
+                    "Todas son correctas"
+                ],
+                correcta: 3,
+                premioTexto: "$500.000",
+                emblema: "🔔",
+                nota: ""
+            },
+            {
+                pregunta: "7. ¿Qué acción solicitaba tu hermanito para dormir solito por primera vez?",
+                opciones: [
+                    "Ver Discovery Kids antes de dormir",
+                    "Leche en mamadera antes de las 10 PM",
+                    "Ponerse los calcetines de la abundancia por comodidad",
+                    "Que tú le dieras tu manito cruzando el frío de las camas mientras la de él estaba en su ladito"
+                ],
+                correcta: 3,
+                premioTexto: "$1.000.000",
+                emblema: "🕯️",
+                nota: ""
+            },
+            {
+                pregunta: "8. ¿Qué regalo te proporcionó tu hermano redirigiendo el dinero de su madre bajo su petición?",
+                opciones: [
+                    "Un polar moradito",
+                    "Una muñeca de cara gigante",
+                    "Una Barbie que tenía cambio de ropa y un caballo",
+                    "Una caja registradora"
+                ],
+                correcta: 2,
+                premioTexto: "$2.000.000",
+                emblema: "🎀",
+                nota: ""
+            },
+            {
+                pregunta: "9. ¿Qué música escuchabas de niña pequeña en el compu de abajo allá por 2014–2015 y le introdujiste a tu hermano?",
+                opciones: [
+                    "Kanye West (YE)",
+                    "Taylor Swift",
+                    "One Direction",
+                    "Drake"
+                ],
+                correcta: 2,
+                premioTexto: "$4.000.000",
+                emblema: "🌟",
+                nota: ""
+            },
+            {
+                pregunta: "10. ¿Cuántas carcasas te regaló tu hermano el año pasado debido a su indecisión?",
+                opciones: [
+                    "2",
+                    "3",
+                    "4",
+                    "6"
+                ],
+                correcta: 1,
+                premioTexto: "$8.000.000",
+                emblema: "🎄",
+                nota: ""
+            },
+            {
+                pregunta: "11. ¿Cuántos audífonos te ha regalado tu hermano comprados de su propio dinero en total?",
+                opciones: [
+                    "2",
+                    "4",
+                    "1",
+                    "3"
+                ],
+                correcta: 0,
+                premioTexto: "$15.000.000",
+                emblema: "🎅",
+                nota: "Que yo haya comprado como tal han sido 2: los Xiaomi y los Huawei."
+            },
+            {
+                pregunta: "12. ¿Qué series veíamos al almorzar?",
+                opciones: [
+                    "Phineas y Ferb",
+                    "Kid vs. Kat",
+                    "Kick Buttowski",
+                    "Zack y Cody",
+                    "Hannah Montana",
+                    "Todas las anteriores"
+                ],
+                correcta: 5,
+                premioTexto: "$25.000.000",
+                emblema: "✨",
+                nota: ""
+            },
+            {
+                pregunta: "13. Pregunta final: ¿cuánto es el monto mensual que le exiges a tu hermano que te pague cuando sea ingeniero?",
+                opciones: [
+                    "Sueldo mínimo",
+                    "$100.000",
+                    "Lo que sea su cariño",
+                    "Nada"
+                ],
+                correcta: 0,
+                premioTexto: "PREMIO FINAL ★",
+                emblema: "🎁",
+                nota: "Trato hecho: queda oficialmente documentado en esta página."
+            }
+        ];
+
+        const letras = ['A', 'B', 'C', 'D', 'E', 'F'];
+        const hitos = [4, 9, 12]; // Preguntas 5, 10 y 13 destacadas
+
+        // ================= ESTADO =================
+        let indiceActual = 0;
+        let bloqueado = false;
+        let timeoutActual = null;
+        let audioCtx = null;
+        let audioHabilitado = true;
+        let millonarioInterval = null;
+        let relojInterval = null;
+
+        // ================= MOTOR DE AUDIO (WEB AUDIO API) =================
+        function obtenerAudioCtx() {
+            if (!audioCtx) {
+                const Ctx = window.AudioContext || window.webkitAudioContext;
+                if (Ctx) audioCtx = new Ctx();
+            }
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume().catch(() => {});
+            }
+            return audioCtx;
+        }
+
+        function toggleAudioGlobal() {
+            audioHabilitado = !audioHabilitado;
+            const btn = document.getElementById('btn-audio-toggle');
+            if (!audioHabilitado) {
+                detenerTension();
+                detenerReloj();
+                btn.textContent = '🔇 Sonido: OFF';
+            } else {
+                btn.textContent = '🔊 Sonido: ON';
+                if (document.getElementById('game-screen').classList.contains('activa') && !bloqueado) {
+                    iniciarTension();
+                    iniciarReloj();
+                }
+            }
+        }
+
+        function sonarTransicion() {
+            if (!audioHabilitado) return;
+            const ctx = obtenerAudioCtx();
+            if (!ctx) return;
+            const ahora = ctx.currentTime;
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(280, ahora);
+            osc.frequency.exponentialRampToValueAtTime(560, ahora + 0.18);
+            gain.gain.setValueAtTime(0.001, ahora);
+            gain.gain.linearRampToValueAtTime(0.05, ahora + 0.03);
+            gain.gain.exponentialRampToValueAtTime(0.0008, ahora + 0.24);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(ahora);
+            osc.stop(ahora + 0.25);
+        }
+
+        function iniciarTension() {
+            detenerTension();
+            if (!audioHabilitado) return;
+            obtenerAudioCtx();
+
+            millonarioInterval = setInterval(() => {
+                if (!audioHabilitado) return;
+                const c = obtenerAudioCtx();
+                if (!c) return;
+                const ahora = c.currentTime;
+                [0, 0.24].forEach((offset, i) => {
+                    const osc = c.createOscillator();
+                    const gain = c.createGain();
+                    osc.type = i === 0 ? 'sine' : 'triangle';
+                    osc.frequency.setValueAtTime(i === 0 ? 73.4 : 110.0, ahora + offset);
+                    gain.gain.setValueAtTime(0.001, ahora + offset);
+                    gain.gain.linearRampToValueAtTime(0.075, ahora + offset + 0.03);
+                    gain.gain.exponentialRampToValueAtTime(0.001, ahora + offset + 0.22);
+                    osc.connect(gain);
+                    gain.connect(c.destination);
+                    osc.start(ahora + offset);
+                    osc.stop(ahora + offset + 0.23);
+                });
+            }, 1050);
+        }
+
+        function detenerTension() {
+            if (millonarioInterval) {
+                clearInterval(millonarioInterval);
+                millonarioInterval = null;
+            }
+        }
+
+        function sonarTicTac() {
+            if (!audioHabilitado) return;
+            const ctx = obtenerAudioCtx();
+            if (!ctx) return;
+            const ahora = ctx.currentTime;
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(1150, ahora);
+            osc.frequency.exponentialRampToValueAtTime(520, ahora + 0.045);
+            gain.gain.setValueAtTime(0.001, ahora);
+            gain.gain.linearRampToValueAtTime(0.06, ahora + 0.005);
+            gain.gain.exponentialRampToValueAtTime(0.0008, ahora + 0.05);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(ahora);
+            osc.stop(ahora + 0.055);
+        }
+
+        function iniciarReloj() {
+            detenerReloj();
+            const avatar = document.getElementById('status-avatar');
+            const label = document.getElementById('status-label');
+            avatar.className = 'status-avatar reloj-activo';
+            avatar.textContent = '⏱️';
+            label.textContent = 'TIEMPO CORRIENDO • ELIGE TU OPCIÓN';
+
+            sonarTicTac();
+            relojInterval = setInterval(() => {
+                if (!bloqueado && audioHabilitado) {
+                    sonarTicTac();
+                }
+            }, 780);
+        }
+
+        function detenerReloj() {
+            if (relojInterval) {
+                clearInterval(relojInterval);
+                relojInterval = null;
+            }
+        }
+
+        function sonarRedobleTambores(duracion = 4.0) {
+            if (!audioHabilitado) return;
+            const ctx = obtenerAudioCtx();
+            if (!ctx) return;
+            const ahora = ctx.currentTime;
+            const golpes = 56;
+            for (let i = 0; i < golpes; i++) {
+                const t = ahora + (i * (duracion / golpes));
+                const bufferSize = Math.floor(ctx.sampleRate * 0.07);
+                const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+                const data = buffer.getChannelData(0);
+                for (let j = 0; j < bufferSize; j++) data[j] = Math.random() * 2 - 1;
+                const noise = ctx.createBufferSource();
+                noise.buffer = buffer;
+
+                const filter = ctx.createBiquadFilter();
+                filter.type = 'bandpass';
+                filter.frequency.value = 190 + (i * 7);
+
+                const gain = ctx.createGain();
+                const progreso = i / golpes;
+                gain.gain.setValueAtTime(0.05 + (progreso * 0.14), t);
+                gain.gain.exponentialRampToValueAtTime(0.002, t + 0.065);
+
+                noise.connect(filter);
+                filter.connect(gain);
+                gain.connect(ctx.destination);
+                noise.start(t);
+            }
+        }
+
+        function sonarEfectoResultado(tipo) {
+            if (!audioHabilitado) return;
+            const ctx = obtenerAudioCtx();
+            if (!ctx) return;
+            const ahora = ctx.currentTime;
+
+            if (tipo === 'win') {
+                const notas = [392.00, 493.88, 587.33, 783.99, 987.77];
+                notas.forEach((freq, idx) => {
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(freq, ahora + idx * 0.1);
+                    gain.gain.setValueAtTime(0.08, ahora + idx * 0.1);
+                    gain.gain.exponentialRampToValueAtTime(0.001, ahora + idx * 0.1 + 0.55);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(ahora + idx * 0.1);
+                    osc.stop(ahora + idx * 0.1 + 0.58);
+                });
+            } else if (tipo === 'lose') {
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(150, ahora);
+                osc.frequency.linearRampToValueAtTime(70, ahora + 0.6);
+                gain.gain.setValueAtTime(0.08, ahora);
+                gain.gain.exponentialRampToValueAtTime(0.001, ahora + 0.65);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start(ahora);
+                osc.stop(ahora + 0.66);
+            } else if (tipo === 'finale') {
+                // Acorde navideño cálido (campanillas + pad dorado)
+                [261.63, 329.63, 392.00, 523.25].forEach((freq) => {
+                    const pad = ctx.createOscillator();
+                    const pGain = ctx.createGain();
+                    pad.type = 'triangle';
+                    pad.frequency.setValueAtTime(freq, ahora);
+                    pGain.gain.setValueAtTime(0.0005, ahora);
+                    pGain.gain.linearRampToValueAtTime(0.032, ahora + 0.5);
+                    pGain.gain.exponentialRampToValueAtTime(0.0005, ahora + 3.8);
+                    pad.connect(pGain);
+                    pGain.connect(ctx.destination);
+                    pad.start(ahora);
+                    pad.stop(ahora + 3.9);
+                });
+                [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+                    const bell = ctx.createOscillator();
+                    const bGain = ctx.createGain();
+                    bell.type = 'sine';
+                    bell.frequency.setValueAtTime(freq, ahora + i * 0.16);
+                    bGain.gain.setValueAtTime(0.001, ahora + i * 0.16);
+                    bGain.gain.linearRampToValueAtTime(0.075, ahora + i * 0.16 + 0.02);
+                    bGain.gain.exponentialRampToValueAtTime(0.0008, ahora + i * 0.16 + 1.2);
+                    bell.connect(bGain);
+                    bGain.connect(ctx.destination);
+                    bell.start(ahora + i * 0.16);
+                    bell.stop(ahora + i * 0.16 + 1.25);
+                });
+            }
+        }
+
+        // ================= EFECTO NIEVE + CONFETI =================
+        const canvas = document.getElementById('fx-canvas');
+        const ctx2d = canvas.getContext('2d');
+        let copos = [];
+        let confetis = [];
+
+        function ajustarCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', ajustarCanvas);
+        ajustarCanvas();
+
+        for (let i = 0; i < 62; i++) {
+            copos.push({
+                x: Math.random() * canvas.width,
+                y: Math.random() * canvas.height,
+                r: 1.2 + Math.random() * 2.8,
+                vy: 0.4 + Math.random() * 1.1,
+                vx: (Math.random() - 0.5) * 0.55,
+                alpha: 0.25 + Math.random() * 0.55
+            });
+        }
+
+        function lanzarConfeti(cantidad = 70) {
+            const colores = ['#ffd54f', '#ef4444', '#22c55e', '#ffffff', '#38bdf8'];
+            for (let i = 0; i < cantidad; i++) {
+                const angulo = Math.random() * Math.PI * 2;
+                const velocidad = 2.5 + Math.random() * 6.5;
+                confetis.push({
+                    x: canvas.width / 2,
+                    y: canvas.height * 0.42,
+                    vx: Math.cos(angulo) * velocidad,
+                    vy: Math.sin(angulo) * velocidad - 3,
+                    size: 5 + Math.random() * 6,
+                    color: colores[i % colores.length],
+                    rot: Math.random() * 360,
+                    vrot: (Math.random() - 0.5) * 14,
+                    life: 1.0
+                });
+            }
+        }
+
+        function animarFX() {
+            ctx2d.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Nieve suave
+            copos.forEach((c) => {
+                c.y += c.vy;
+                c.x += c.vx;
+                if (c.y > canvas.height + 6) {
+                    c.y = -6;
+                    c.x = Math.random() * canvas.width;
+                }
+                if (c.x < -6) c.x = canvas.width + 6;
+                if (c.x > canvas.width + 6) c.x = -6;
+
+                ctx2d.beginPath();
+                ctx2d.arc(c.x, c.y, c.r, 0, Math.PI * 2);
+                ctx2d.fillStyle = `rgba(255, 255, 255, ${c.alpha})`;
+                ctx2d.fill();
+            });
+
+            // Confeti
+            for (let i = confetis.length - 1; i >= 0; i--) {
+                const p = confetis[i];
+                p.vy += 0.14;
+                p.x += p.vx;
+                p.y += p.vy;
+                p.rot += p.vrot;
+                p.life -= 0.011;
+                if (p.life <= 0) {
+                    confetis.splice(i, 1);
+                    continue;
+                }
+                ctx2d.save();
+                ctx2d.translate(p.x, p.y);
+                ctx2d.rotate((p.rot * Math.PI) / 180);
+                ctx2d.globalAlpha = p.life;
+                ctx2d.fillStyle = p.color;
+                ctx2d.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+                ctx2d.restore();
+            }
+
+            requestAnimationFrame(animarFX);
+        }
+        animarFX();
+
+        // ================= FLUJO DEL JUEGO =================
+        function mostrarPantalla(id) {
+            document.querySelectorAll('.pantalla').forEach((el) => el.classList.remove('activa'));
+            document.getElementById(id).classList.add('activa');
+        }
+
+        function sacudirElemento(el) {
+            if (!el) return;
+            el.classList.remove('shake');
+            void el.offsetWidth;
+            el.classList.add('shake');
+        }
+
+        function construirEscala() {
+            const lista = document.getElementById('ladder-list');
+            lista.innerHTML = '';
+            for (let i = preguntas.length - 1; i >= 0; i--) {
+                const paso = document.createElement('div');
+                paso.className = 'ladder-step';
+                if (hitos.includes(i)) paso.classList.add('milestone');
+                paso.id = 'ladder-' + i;
+                paso.innerHTML = `<span>${i + 1}</span><span>${preguntas[i].premioTexto}</span>`;
+                lista.appendChild(paso);
+            }
+        }
+
+        function actualizarEscala() {
+            for (let i = 0; i < preguntas.length; i++) {
+                const step = document.getElementById('ladder-' + i);
+                if (!step) continue;
+                step.classList.remove('active', 'done');
+                if (i < indiceActual) step.classList.add('done');
+                else if (i === indiceActual) step.classList.add('active');
+            }
+        }
+
+        function empezarJuego() {
+            obtenerAudioCtx();
+            sonarTransicion();
+            indiceActual = 0;
+            construirEscala();
+            mostrarPantalla('game-screen');
+            iniciarTension();
+            cargarPregunta(0);
+        }
+
+        function cargarPregunta(idx) {
+            if (timeoutActual) {
+                clearTimeout(timeoutActual);
+                timeoutActual = null;
+            }
+            bloqueado = false;
+
+            const p = preguntas[idx];
+            const acumulado = idx === 0 ? '$0' : preguntas[idx - 1].premioTexto;
+
+            document.getElementById('wwtbam-q-text').textContent = p.pregunta;
+            document.getElementById('progress-pill').textContent =
+                `Pregunta ${idx + 1} / ${preguntas.length} • Asegurado: ${acumulado}`;
+            document.getElementById('status-subtitle').textContent =
+                `Por ${p.premioTexto} — escoge la respuesta correcta.`;
+
+            const emblem = document.getElementById('center-emblem');
+            emblem.textContent = p.emblema;
+            emblem.classList.remove('pop');
+
+            const panel = document.getElementById('feedback-panel');
+            panel.classList.remove('visible');
+
+            const contenedor = document.getElementById('wwtbam-options');
+            contenedor.innerHTML = '';
+
+            p.opciones.forEach((textoOpt, optIdx) => {
+                const btn = document.createElement('button');
+                btn.className = 'wwtbam-opt';
+                btn.type = 'button';
+                btn.onclick = () => seleccionarOpcion(optIdx, btn);
+
+                const spanLetra = document.createElement('span');
+                spanLetra.className = 'opt-letter';
+                spanLetra.textContent = `${letras[optIdx]}:`;
+
+                const spanTexto = document.createElement('span');
+                spanTexto.textContent = textoOpt;
+
+                btn.appendChild(spanLetra);
+                btn.appendChild(spanTexto);
+                contenedor.appendChild(btn);
+            });
+
+            actualizarEscala();
+            iniciarReloj();
+        }
+
+        function setBotonesDeshabilitados(estado) {
+            document.querySelectorAll('.wwtbam-opt').forEach((b) => {
+                b.disabled = estado;
+            });
+        }
+
+        function seleccionarOpcion(opcionIdx, btn) {
+            if (bloqueado) return;
+            bloqueado = true;
+            setBotonesDeshabilitados(true);
+            detenerReloj();
+
+            const p = preguntas[indiceActual];
+            const avatar = document.getElementById('status-avatar');
+            const label = document.getElementById('status-label');
+            const sub = document.getElementById('status-subtitle');
+
+            btn.classList.add('locked');
+            avatar.className = 'status-avatar suspenso';
+            avatar.textContent = '🥁';
+            label.textContent = 'ÚLTIMA PALABRA...';
+            sub.textContent = 'Redoble de tambores... ¿será correcta o falsa?';
+
+            sonarRedobleTambores(4.0);
+
+            timeoutActual = setTimeout(() => {
+                btn.classList.remove('locked');
+
+                if (opcionIdx === p.correcta) {
+                    btn.classList.add('correct');
+                    sonarEfectoResultado('win');
+                    lanzarConfeti(65);
+
+                    const emblem = document.getElementById('center-emblem');
+                    emblem.classList.add('pop');
+                    avatar.className = 'status-avatar exito';
+                    avatar.textContent = '🎉';
+                    label.textContent = '¡RESPUESTA CORRECTA!';
+                    sub.textContent = `Has asegurado ${p.premioTexto}.`;
+
+                    document.getElementById('progress-pill').textContent =
+                        `Pregunta ${indiceActual + 1} / ${preguntas.length} • Asegurado: ${p.premioTexto}`;
+
+                    const noteEl = document.getElementById('feedback-note');
+                    noteEl.innerHTML = '';
+                    const tituloNota = document.createElement('strong');
+                    tituloNota.textContent = p.nota
+                        ? '✅ ¡Exacto! Nota de tu hermano:'
+                        : '✅ ¡Muy bien! Buen recuerdo.';
+                    noteEl.appendChild(tituloNota);
+
+                    if (p.nota) {
+                        const cuerpo = document.createTextNode(p.nota);
+                        noteEl.appendChild(cuerpo);
+                    }
+
+                    const btnNext = document.getElementById('btn-next');
+                    btnNext.textContent = indiceActual === preguntas.length - 1
+                        ? '🎁 Ver Premio Final'
+                        : 'Siguiente Pregunta →';
+
+                    document.getElementById('feedback-panel').classList.add('visible');
+                } else {
+                    btn.classList.add('wrong');
+                    sonarEfectoResultado('lose');
+                    sacudirElemento(document.getElementById('wwtbam-studio'));
+
+                    avatar.className = 'status-avatar';
+                    avatar.textContent = '❌';
+                    label.textContent = 'RESPUESTA INCORRECTA';
+                    sub.textContent = 'Casi... haz memoria y vuelve a intentarlo.';
+
+                    timeoutActual = setTimeout(() => {
+                        btn.classList.remove('wrong');
+                        bloqueado = false;
+                        setBotonesDeshabilitados(false);
+                        iniciarReloj();
+                    }, 1250);
+                }
+            }, 4000);
+        }
+
+        function avanzarPregunta() {
+            sonarTransicion();
+            indiceActual++;
+            if (indiceActual < preguntas.length) {
+                cargarPregunta(indiceActual);
+            } else {
+                detenerTension();
+                detenerReloj();
+                mostrarPantalla('finale-screen');
+                sonarEfectoResultado('finale');
+                lanzarConfeti(130);
+                setTimeout(() => lanzarConfeti(85), 650);
+            }
+        }
+
+        function reiniciarJuego() {
+            detenerTension();
+            detenerReloj();
+            if (timeoutActual) {
+                clearTimeout(timeoutActual);
+                timeoutActual = null;
+            }
+            empezarJuego();
+        }
+    </script>
+</body>
+</html>
